@@ -190,7 +190,7 @@ footer { margin-top:54px; border-top:1px solid var(--rule); padding:20px 0; disp
 .apply:disabled { background:#e5eaf0; color:#515f70; cursor:default }
 .publicSite #bank { margin:0 }
 .bankLine { margin:7px 0 0 }
-.homeInfo { margin-top:20px; grid-template-columns:1fr 1fr }
+.homeInfo { margin-top:20px; grid-template-columns:1fr 1fr; align-items:stretch; grid-auto-rows:1fr }
 .homeInfo .row { font-size:.94rem }
 .homeInfo .row b,.homeInfo .row strong { font-weight:550 }
 .helpList details { padding:12px 0; border-bottom:1px solid #e6e6e9; font-size:.95rem }
@@ -224,4 +224,29 @@ footer { margin-top:54px; border-top:1px solid var(--rule); padding:20px 0; disp
 .mobileLabel { display:none }
 @media(max-width:500px) {
   .desktopLabel { display:none }.mobileLabel { display:inline }
+}
+
+.homeFaq { margin-top:24px }
+.homeFaq .helpList { margin-top:10px }
+.homeFaq details { padding:0 }
+.homeFaq summary { padding:14px 0 }
+.homeFaq details p { margin:0; padding-bottom:14px }
+.homeFaq details:last-child { border-bottom:0 }
+.supportNotices { margin-top:12px; }
+.supportNotices details { border-bottom:1px solid var(--rule); }
+.supportNotices summary { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:3rem; cursor:pointer; font-size:.94rem; }
+.supportNotices summary::-webkit-details-marker { display:none; }
+.supportNotices summary::after { content:""; flex:none; width:7px; height:7px; margin-right:4px; border:solid var(--muted); border-width:0 1.5px 1.5px 0; transform:rotate(45deg); }
+.supportNotices details[open] summary::after { transform:rotate(225deg); }
+.supportNotices p { padding-bottom:12px; color:var(--muted); font-size:.94rem; }
+.supportHeading { margin-top:28px; }
+.feedWindow { margin-top:12px; height:9rem; overflow:hidden }
+.feedTrack { animation:feedRise 12s linear infinite }
+.feedTrack ul { padding:0; margin:0; list-style:none }
+.feedTrack .row { height:3rem; padding:4px 0 }
+@keyframes feedRise { to { transform:translateY(-50%) } }
+@media(prefers-reduced-motion:reduce) {
+  .feedTrack { animation:none }
+  .feedTrack ul[aria-hidden=true] { display:none }
+  .feedWindow { overflow-y:auto }
 }

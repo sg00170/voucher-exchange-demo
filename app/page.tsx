@@ -24,6 +24,38 @@ function SupportQuestions() {
   </div>;
 }
 
+const notices = [
+  { title: '교환 신청 데모 이용 안내', body: '상품권을 선택하고 예시 핀이나 바코드를 등록해 보세요. 가상 계좌를 선택하면 수수료를 뺀 입금 예정액을 확인하고 모의 교환을 신청할 수 있습니다.' },
+  { title: '백화점 교환권 수동 확인 안내', body: '백화점 교환권은 바코드 등록 후 수동 확인으로 접수됩니다. 운영자가 교환 여부를 확인하면 내 신청 조회에 승인 또는 반려 결과가 표시됩니다.' },
+  { title: '매입률 변경 시 적용 기준', body: '신청을 접수한 시점의 매입률을 적용합니다. 이후 매입률이 달라져도 이미 접수한 건의 예정액은 그대로 유지됩니다.' },
+];
+
+function NoticeList() {
+  return <div className="supportNotices">{notices.map(notice =>
+    <details key={notice.title}><summary>{notice.title}</summary><p>{notice.body}</p></details>
+  )}</div>;
+}
+
+function RecentPurchases({ transactions, showAll }: {
+  transactions: typeof publicExamples;
+  showAll: () => void;
+}) {
+  const recent = transactions.slice(0, 8);
+  return <section>
+    <div className="sectionTitle"><h2>최근 매입 현황</h2>
+      <button className="textLink" onClick={showAll}>전체 보기</button>
+    </div>
+    <div className="feedWindow">
+      <div className="feedTrack" style={{animationDuration: recent.length * 4 + 's'}}>
+        {[false, true].map(copy => <ul key={String(copy)} aria-hidden={copy || undefined}>
+          {recent.map(order => <li className="row" key={order.id}><b className="grow">{order.title}</b>
+            <strong>{won(order.amount)}</strong><StatusLabel status={order.status}/></li>)}
+        </ul>)}
+      </div>
+    </div>
+  </section>;
+}
+
 export default function Page() {
   const { orders, setOrders, rates, kind, setKind, bank, setBank, vouchers, setVouchers, serial, setSerial } = useExchange();
   const [view, setView] = useState<PageName>('교환 신청');
@@ -103,9 +135,9 @@ export default function Page() {
       <div className="shortcuts"><div className="frame quickInner">{(['매입 시세','교환 신청','내 신청','고객센터'] as const).map(page=>
         <button key={page} onClick={() => menuAction(page)}>{menuLabels[page]}</button>)}</div></div>
     </>}
-    <main className="frame">
+    <main className={view === '교환 신청' ? 'exchangeMain' : 'frame'}>
       {view === '교환 신청' && <>
-        <div className="exchangeGrid"><section className="entryPanel"><h2 className="panelHeading" ref={formStart} tabIndex={-1}>상품권 선택</h2>
+        <div className="frame exchangeGrid"><section className="entryPanel"><h2 className="panelHeading" ref={formStart} tabIndex={-1}>상품권 선택</h2>
           <p className="fieldHint">교환하실 상품권을 선택해 주세요.</p>
           <div className="productPills">{products.map(product=><button key={product.id} aria-pressed={product.id===kind.id}
             onClick={()=>choose(product)}>{product.title}</button>)}</div>
@@ -142,11 +174,16 @@ export default function Page() {
           {currentOrder&&<div className="confirmation" role="status"><b>{currentOrder.id} · {currentOrder.status}</b>
           <button className="textLink" onClick={()=>{navigate('내 신청');setMineId(currentOrder.id);}}>신청 내역 보기</button></div>}
         </aside></div>
-        <div className="homeInfo"><section><div className="sectionTitle"><h2>최근 매입 현황</h2><button className="textLink" onClick={()=>navigate('진행 현황')}>전체 보기</button></div>
-          {transactions.slice(0,3).map(order=><div className="row" key={order.id}><b className="grow">{order.title}</b><strong>{won(order.amount)}</strong><StatusLabel status={order.status}/></div>)}</section>
-          <section><div className="sectionTitle"><h2>고객센터</h2><button className="textLink" onClick={()=>navigate('고객센터')}>자세히 보기</button></div><SupportQuestions/></section></div>
+        <section className="frame entryPanel homeFaq" aria-labelledby="faq-title"><h2 id="faq-title">자주 묻는 질문 (FAQ)</h2><SupportQuestions/></section>
+        <div className="frame homeInfo">
+          <RecentPurchases transactions={transactions} showAll={() => navigate('진행 현황')}/>
+          <section className="supportCard"><div className="sectionTitle"><h2>고객센터</h2>
+            <button className="textLink" onClick={() => navigate('고객센터')}>전체 보기</button></div>
+            <NoticeList/>
+          </section>
+        </div>
       </>}
-      {view === '고객센터' && <section className="subpage"><h1>고객센터</h1><p className="lead">상품권 신청과 처리 결과에 대한 자주 묻는 질문입니다.</p><SupportQuestions/></section>}
+      {view === '고객센터' && <section className="subpage"><h1>고객센터</h1><h2 className="supportHeading">공지사항</h2><NoticeList/></section>}
       {view === '매입 시세' && <section className="subpage"><h1>매입 시세</h1><p className="lead">신청 시점의 매입률을 적용합니다. 건당 이체 수수료는 {won(fee)}입니다.</p>
         <div className="ledger">{products.map((product, i) => <div key={product.id} className="row">
           <div className="grow"><b>{product.title}</b><small>{product.manual ? '교환 확인 후 지급' : '예시 핀 자동 확인'}</small></div>
